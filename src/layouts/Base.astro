@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import { TEL, TEL_HREF, WA, EMAIL, fotos, navegacion, waTexto } from '../data';
 import { DEMO, SITE } from '../site.mjs';
 import FirmaMana from '../components/FirmaMana.astro';
+import Loader from '../components/Loader.astro';
 
 interface Props { title: string; description: string; activo?: string; image?: string }
 const { title, description, activo = '' } = Astro.props;
@@ -36,9 +37,10 @@ const og = await getImage({ src: fotos('las-lomas-hills-6')[0], width: 1200, hei
   telephone: '+34609071175', email: EMAIL,
   address: { '@type': 'PostalAddress', streetAddress: 'Glorieta Virgen de las Nieves 4, local 1', postalCode: '28660', addressLocality: 'Boadilla del Monte', addressRegion: 'Madrid', addressCountry: 'ES' },
 })} />
-<script is:inline>(()=>{const r=document.documentElement;r.classList.add('js');const f=()=>r.style.setProperty('--vw',r.clientWidth/100+'px');f();if('ResizeObserver' in window)new ResizeObserver(f).observe(r);else addEventListener('resize',f)})()</script>
+<script is:inline>(()=>{const r=document.documentElement;r.classList.add('js');const f=()=>r.style.setProperty('--vw',r.clientWidth/100+'px');f();if('ResizeObserver' in window)new ResizeObserver(f).observe(r);else addEventListener('resize',f);try{if(sessionStorage.getItem('2m-loader')||matchMedia('(prefers-reduced-motion: reduce)').matches){r.dataset.loader='visto'}else{r.dataset.loader='activo';sessionStorage.setItem('2m-loader','1');setTimeout(()=>{r.dataset.loader='visto'},1800)}}catch(e){}})()</script>
 </head>
 <body>
+<Loader />
 <div class="progreso" aria-hidden="true"></div>
 <header class="cab">
   <div class="wrap cab-in">

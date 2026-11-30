@@ -1,0 +1,51 @@
+---
+// Loader de marca: CSS puro, sin JS que lo bloquee.
+// - Solo en la primera visita de la sesión: el script en línea del <head> (Base.astro) pone data-loader="activo"
+//   y lo recuerda en sessionStorage. Sin JS no aparece nunca y con «reducir movimiento» tampoco.
+// - Dura 1,75 s en total: el cuadro verde del logo se traza, se rellena y se divide en una retícula de planta,
+//   entra «2M arquitectos» y la cortina se abre en dos mitades, arriba y abajo. La página ya cargó debajo.
+---
+<div class="loader" aria-hidden="true">
+  <div class="loader-centro">
+    <svg class="loader-cuadro" viewBox="0 0 60 60" fill="none">
+      <rect class="loader-relleno" x="4" y="4" width="52" height="52" />
+      <rect class="loader-trazo" x="4" y="4" width="52" height="52" pathLength="1" />
+      <path class="loader-reticula" d="M30 4 V56 M4 30 H56" pathLength="1" />
+    </svg>
+    <span class="loader-logo"><b>2M</b> arquitectos</span>
+    <span class="loader-texto">Madrid · Galicia · Málaga</span>
+  </div>
+</div>
+
+<style is:global>
+  .loader { display: none; }
+  html[data-loader='activo'] .loader { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; color: #fff; animation: loader-fin 1ms linear 1750ms forwards; }
+  html[data-loader='activo'] .loader::before, html[data-loader='activo'] .loader::after { content: ''; position: absolute; left: 0; right: 0; height: 50.5%; background: var(--osc); }
+  html[data-loader='activo'] .loader::before { top: 0; animation: loader-arriba 700ms cubic-bezier(0.76, 0, 0.24, 1) 1050ms forwards; }
+  html[data-loader='activo'] .loader::after { bottom: 0; border-top: 1px solid var(--verde); animation: loader-abajo 700ms cubic-bezier(0.76, 0, 0.24, 1) 1050ms forwards; }
+  html[data-loader='activo'] { overflow: hidden; }
+  .loader-centro { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; text-align: center; animation: loader-centro-sale 380ms cubic-bezier(.16, 1, .3, 1) 950ms forwards; }
+  .loader-cuadro { width: 64px; height: 64px; }
+  .loader-trazo { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: loader-trazo 520ms cubic-bezier(0.65, 0, 0.35, 1) 60ms forwards; }
+  .loader-relleno { fill: var(--verde); transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); animation: loader-relleno 420ms cubic-bezier(.16, 1, .3, 1) 420ms forwards; }
+  .loader-reticula { stroke: var(--osc); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: loader-trazo 360ms cubic-bezier(0.65, 0, 0.35, 1) 680ms forwards; }
+  .loader-logo { font: 300 2rem/1 var(--titulo); letter-spacing: -0.02em; animation: loader-entra 600ms cubic-bezier(.16, 1, .3, 1) 250ms both; }
+  .loader-logo b { font-weight: 600; }
+  .loader-texto { font: 400 13px 'IBM Plex Mono', monospace; color: rgb(255 255 255 / 0.7); animation: loader-entra 600ms cubic-bezier(.16, 1, .3, 1) 350ms both; }
+  @keyframes loader-trazo { to { stroke-dashoffset: 0; } }
+  @keyframes loader-relleno { to { transform: scaleY(1); } }
+  @keyframes loader-entra { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes loader-centro-sale { to { opacity: 0; transform: scale(0.96); } }
+  @keyframes loader-arriba { to { transform: translateY(-100%); } }
+  @keyframes loader-abajo { to { transform: translateY(100%); } }
+  @keyframes loader-fin { to { visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { html[data-loader='activo'] .loader { display: none; } html[data-loader='activo'] { overflow: auto; } }
+
+  /* Con el loader en pantalla, la entrada del hero (index.astro) espera a que salga */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-loader='activo'] .hero h1 > span, html[data-loader='activo'] .hero-ojo { animation-delay: 1.15s; }
+    html[data-loader='activo'] .hero h1 > span:nth-child(2) { animation-delay: 1.25s; }
+    html[data-loader='activo'] .hero h1 > span:nth-child(3) { animation-delay: 1.35s; }
+    html[data-loader='activo'] .hero-pie { animation-delay: 1.5s; }
+  }
+</style>
